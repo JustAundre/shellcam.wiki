@@ -119,21 +119,6 @@ BullSH (deception at user level)
 
 This allows Shellcam to capture everything within a BullSH session.
 
-### BullSH Installation Path
-
-For Shellcam to auto-detect BullSH, it must be installed in a specific directory structure:
-
-```
-/opt
-├── bullsh/
-│	├── bull.sh
-│	├── config.sh
-│	└── ...
-└── ...
-```
-
-BullSH must be in `/opt/bullsh` as a standalone sub-directory for auto-detection.
-
 ## Usage
 
 ### Automatic Operation
