@@ -136,9 +136,9 @@ Use this command (or function) to view logs in descending order (newest first):
 mapfile -t logs < <(ls -1t /var/log/sessions/*)
 
 for log in "${logs[@]}"; do
-	 less -R "${log}" && read -erp "Delete \"${log}\"?: " del
+	 less -R "${log}" && read -r -e -p "Delete \"${log}\"?: " del
 	 if [[ "${del}" =~ ^[yY] ]]; then
-		  chattr -ia "${log}"
+		  chattr -i -a "${log}"
 		  rm -v "${log}"
 	 fi
 done
@@ -153,9 +153,9 @@ review_sessions() {
 	 mapfile -t logs < <(ls -1t /var/log/sessions/*)
 	 
 	 for log in "${logs[@]}"; do
-		  less -R "${log}" && read -erp "Delete \"${log}\"?: " del
+		  less -R "${log}" && read -r -e -p "Delete ${log@Q}?: " del
 		  if [[ "${del}" =~ ^[yY] ]]; then
-				chattr -ia "${log}"
+				chattr -i -a "${log}"
 				rm -v "${log}"
 		  fi
 	 done
@@ -174,7 +174,7 @@ mapfile -t histories < <(find /home -maxdepth 2 -type f -name '*history')
 for history in "${histories[@]}"; do
 	 printf 'Monitoring %s:\n\n' "${history}"
 	 sleep 1.5
-	 tail -fn10 "${history}" &
+	 tail -f -n 10 "${history}" &
 done
 ```
 
@@ -214,7 +214,7 @@ This command:
 1. Check permissions on `/var/log/sessions/`:
 
 	```bash
-	ls -ld /var/log/sessions/
+	ls -l -d /var/log/sessions/
 	```
 
 1. Restart SSHD:
@@ -228,7 +228,7 @@ This command:
 Logs are intentionally immutable. Remove the immutability flag before deleting:
 
 ```bash
-sudo chattr -ia /var/log/sessions/logfile.log
+sudo chattr -i -a /var/log/sessions/logfile.log
 sudo rm /var/log/sessions/logfile.log
 ```
 
@@ -250,34 +250,3 @@ Regularly review and archive old logs to prevent filling up `/var/log/sessions/`
 - **BullSH**: Honeypot shell that works with Shellcam for deception
 - **System Audit Daemon (auditd)**: Can supplement session logging at the kernel level
 - **Syslog**: Consider forwarding logs to a centralized syslog server
-
-## Examples
-
-### Example: Review Session Logs
-
-```bash
-# List all session logs
-ls -lt /var/log/sessions/
-
-# View a specific session
-less /var/log/sessions/alice-20240115-143022.log
-
-# Search for a command in all logs
-grep -r "DROP TABLE" /var/log/sessions/
-
-# Count commands per user
-for user in $(ls /var/log/sessions/ | cut -d- -f1 | sort -u); do
-	 count=$(grep -c "^" /var/log/sessions/${user}* 2>/dev/null | awk -F: '{s+=$2} END {print s}')
-	 echo "$user: $count lines"
-done
-```
-
-### Example: Integrate with Monitoring
-
-```bash
-# Alert on suspicious commands
-grep -r "rm.*/" /var/log/sessions/ 2>/dev/null | mail -s "Suspicious deletion attempted" admin@example.com
-
-# Daily log summary
-find /var/log/sessions/ -mtime -1 -exec wc -l {} + | sort -rn | mail -s "Daily session summary" admin@example.com
-```
