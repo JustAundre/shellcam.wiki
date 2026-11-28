@@ -14,21 +14,21 @@ providing non-repudiable audit trails for SSH sessions.
 ### Session Logging
 
 1. **Full session logging to text files**
-	- Records everything the user sees and types
-	- Logs are append-only while active, immutable when complete
-	- Logging operates at the root level while the user shell runs at user level
-	- Non-privileged users cannot stop the logging process
-	- If logging dies, the shell dies—simple fail-safe design
+  - Records everything the user sees and types
+  - Logs are append-only while active, immutable when complete
+  - Logging operates at the root level while the user shell runs at user level
+  - Non-privileged users cannot stop the logging process
+  - If logging dies, the shell dies—simple fail-safe design
 
 1. **Bash history immutability**
-	- Bash history files cannot be deleted
-	- Only new entries may be added
-	- Prevents history tampering or erasure
+  - Bash history files cannot be deleted
+  - Only new entries may be added
+  - Prevents history tampering or erasure
 
 1. **Username consistency**
-	- Username remains consistent across privilege escalation commands
-	- Works across `sudo -i`, `sudo su`, and `sudo bash` transitions
-	- Maintains audit trail continuity even with privilege changes
+  - Username remains consistent across privilege escalation commands
+  - Works across `sudo -i`, `sudo su`, and `sudo bash` transitions
+  - Maintains audit trail continuity even with privilege changes
 
 ## Installation
 
@@ -72,21 +72,18 @@ ForceCommand /path/to/shellcam.sh
 When a user connects via SSH:
 
 1. SSHD accepts the connection
-2. ForceCommand invokes Shellcam
-3. Shellcam starts logging the session
-4. Shellcam spawns the user's shell
-5. Everything the user does is logged
-6. When the shell exits, logging stops and the log becomes immutable
+1. ForceCommand invokes Shellcam
+1. Shellcam starts logging the session
+1. Shellcam spawns the user's shell
+1. Everything the user does is logged
+1. When the shell exits, logging stops and the log becomes immutable
 
 ## Configuration
 
 ### Default Log Location
 
-Logs are stored in `/var/log/sessions/` with names based on username and timestamp:
-
-```
-/var/log/sessions/username-20240115-143022.log
-```
+Logs are stored in `/var/log/sessions/` with names based on username and timestamp,
+something like: `/var/log/sessions/john.doe-20240115-143022.log`
 
 ### Log Immutability
 
@@ -151,7 +148,7 @@ For easier access, add this as a function in your `~/.bashrc`:
 ```bash
 review_sessions() {
 	 mapfile -t logs < <(ls -1t /var/log/sessions/*)
-	 
+
 	 for log in "${logs[@]}"; do
 		  less -R "${log}" && read -r -e -p "Delete ${log@Q}?: " del
 		  if [[ "${del}" =~ ^[yY] ]]; then
@@ -162,7 +159,7 @@ review_sessions() {
 }
 ```
 
-Then run: `review_sessions`
+Then run `review_sessions` anytime you launch Bash.
 
 ### Active Monitoring of History Files
 
@@ -188,65 +185,15 @@ This command:
 
 ### What Shellcam Logs
 
-- **All terminal input**: Every command the user types
-- **All terminal output**: Everything displayed to the user
-- **Session metadata**: Username, timestamps, privilege escalation events
-- **Bash history**: Command history even if user attempts deletion
-
-### What Shellcam Doesn't Log
-
-- **Keystroke timing**: When exactly keys were pressed (only what was typed)
-- **GUI applications**: Only terminal input/output
-- **Encrypted content**: SSH connections within the session (only the encrypted stream)
+- [x] **All terminal input**: Every command the user types
+- [x] **All terminal output**: Everything displayed to the user
+- [x] **Session metadata**: Username, timestamps, privilege escalation events
+- [x] **Bash history**: Command history even if user attempts deletion
+- [ ] **Keystroke timing**: When exactly keys were pressed (only what was typed)
+- [ ] **GUI applications**: Only terminal input/output
 
 ### Limitations
 
 1. **Root users can still escalate**: A user with root access or `sudo` to root can potentially disable logging
 1. **Requires proper permissions**: The logging directory must have proper ownership and permissions
 1. **Disk space**: Verbose sessions will consume significant disk space—monitor `/var/log/sessions/` capacity
-1. **Only SSH connections**: Shellcam only logs SSH sessions; direct console access is not logged
-
-## Troubleshooting
-
-### Logs not appearing
-
-1. Verify SSHD config contains `ForceCommand`
-1. Check permissions on `/var/log/sessions/`:
-
-	```bash
-	ls -l -d /var/log/sessions/
-	```
-
-1. Restart SSHD:
-
-	```bash
-	sudo systemctl restart sshd
-	```
-
-### Cannot delete logs
-
-Logs are intentionally immutable. Remove the immutability flag before deleting:
-
-```bash
-sudo chattr -i -a /var/log/sessions/logfile.log
-sudo rm /var/log/sessions/logfile.log
-```
-
-### History files growing large
-
-Regularly review and archive old logs to prevent filling up `/var/log/sessions/`.
-
-## Best Practices
-
-1. **Regular Review**: Review logs on a schedule (daily/weekly depending on activity)
-1. **Archive Old Logs**: Move old logs to cold storage or compressed archives
-1. **Monitor Disk Space**: Set up alerts for `/var/log/sessions/` capacity
-1. **Backup Logs**: Regularly backup session logs to a secure, remote location
-1. **Document Access**: Keep records of who accessed logs and when
-1. **Combine with Shellcam**: Use alongside Shellcam for complete coverage of SSH sessions
-
-## Related Tools
-
-- **BullSH**: Honeypot shell that works with Shellcam for deception
-- **System Audit Daemon (auditd)**: Can supplement session logging at the kernel level
-- **Syslog**: Consider forwarding logs to a centralized syslog server
