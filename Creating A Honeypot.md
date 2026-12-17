@@ -51,7 +51,7 @@ PermitRootLogin yes
 PasswordAuthentication yes
 
 Match User root
-		ForceCommand ssh -t -i /home/aundrem/ssh_gateway/id_ed25519 -o StrictHostKeyChecking=no testuser@127.0.0.2 -p 23
+	ForceCommand ssh -t -i /home/aundrem/ssh_gateway/id_ed25519 -o StrictHostKeyChecking=no testuser@127.0.0.2 -p 23
 ```
 
 ## Target Configuration (`~/ssh_target/sshd_config`)
