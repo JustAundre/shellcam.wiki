@@ -98,24 +98,6 @@ The `+ia` flags mean:
 - `i`: immutable—file cannot be modified, deleted, or renamed
 - `a`: append-only—new data can only be appended, not overwritten
 
-## Integration with BullSH
-
-Shellcam can be integrated with BullSH (a honeypot shell) to create a layered defense:
-
-### Correct Integration
-
-Ensure Shellcam leads into BullSH, **not** vice versa:
-
-```
-SSH Connection
-		↓
-Shellcam (logging at root level)
-		↓
-BullSH (deception at user level)
-```
-
-This allows Shellcam to capture everything within a BullSH session.
-
 ## Usage
 
 ### Automatic Operation
